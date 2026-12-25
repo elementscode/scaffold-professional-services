@@ -1,8 +1,14 @@
 import { ForbiddenError, NotFoundError } from "@elements/app";
+import type { Request, Response } from "@elements/app";
+import config from "#config";
 import * as accountingInvoices from "@elements/accounting-invoices";
-import { InvoiceState, invoiceState } from "@elements/accounting-invoices/models";
-import type { Invoice, InvoiceWithLines } from "@elements/accounting-invoices/models";
+import { InvoiceState, invoiceState, printedInvoice } from "@elements/accounting-invoices/models";
+import type { Business, Invoice, InvoiceStatus, PrintedInvoice } from "@elements/accounting-invoices/models";
 import * as auth from "@elements/auth";
+import loadRequests from "@elements/community-issues/pages/my-issues";
+import type { MyIssuesData } from "@elements/community-issues/pages/my-issues";
+import loadNewRequest from "@elements/community-issues/pages/new-issue";
+import type { NewIssueData } from "@elements/community-issues/pages/new-issue";
 import * as workClients from "@elements/work-clients";
 import type { Client } from "@elements/work-clients/models";
 import * as workTasks from "@elements/work-tasks";
@@ -11,8 +17,24 @@ import * as workTasks from "@elements/work-tasks";
  * What a client sees in the portal. Every function here starts from the
  * signed-in user's own client, so a client can never be shown another
  * client's invoice or work. The portal shows the titles and status of work
- * and nothing internal: no notes, no hours, no rates.
+ * and nothing internal: no notes, no hours, no rates. Each function copies
+ * the fields its page draws by name, so a field added to a stored row later
+ * does not reach a client's browser.
  */
+
+/** An invoice as a row of the portal's lists draws it. */
+export interface PortalInvoice {
+  /** For the link to the invoice's page. */
+  id: string;
+  number: number;
+  issuedOn: string | null;
+  dueOn: string | null;
+  status: InvoiceStatus;
+  totalCents: number;
+  paidCents: number;
+  balanceCents: number;
+  paidOn: string | null;
+}
 
 /** A task as the portal shows it. */
 export interface PortalTask {
@@ -37,8 +59,8 @@ export interface PortalData {
   contactName: string;
   today: string;
   owedCents: number;
-  open: Invoice[];
-  paid: Invoice[];
+  open: PortalInvoice[];
+  paid: PortalInvoice[];
   work: PortalWork[];
 }
 
@@ -66,6 +88,21 @@ function sentTo(clientId: string, today: string): Invoice[] {
 
     return state !== InvoiceState.Draft && state !== InvoiceState.Void;
   });
+}
+
+/* The fields of an invoice that a row of the portal's lists draws. */
+function portalInvoiceRow(invoice: Invoice): PortalInvoice {
+  return {
+    id: invoice.id,
+    number: invoice.number,
+    issuedOn: invoice.issuedOn,
+    dueOn: invoice.dueOn,
+    status: invoice.status,
+    totalCents: invoice.totalCents,
+    paidCents: invoice.paidCents,
+    balanceCents: invoice.balanceCents,
+    paidOn: invoice.paidOn,
+  };
 }
 
 /* How many finished tasks of a group the portal lists. */
@@ -108,20 +145,21 @@ export function portalData(today: string): PortalData {
     contactName: user.name || user.email,
     today,
     owedCents: open.reduce((sum, invoice) => sum + invoice.balanceCents, 0),
-    open,
-    paid: invoices.filter((invoice) => invoice.balanceCents === 0).slice(0, 12),
+    open: open.map(portalInvoiceRow),
+    paid: invoices.filter((invoice) => invoice.balanceCents === 0).slice(0, 12).map(portalInvoiceRow),
     work,
   };
 }
 
 /**
- * One of the signed-in client's invoices. An invoice of another client, a
+ * One of the signed-in client's invoices, as its sheet prints it: no row
+ * id, no line's task and no payment's note. An invoice of another client, a
  * draft and an id that does not exist are all the same 404, so the portal
  * does not say which invoices exist.
  *
  * @server
  */
-export function portalInvoice(invoiceId: string, today: string): InvoiceWithLines {
+export function portalInvoice(invoiceId: string, today: string): PrintedInvoice {
   const client = portalClient();
   const found = sentTo(client.id, today).find((invoice) => invoice.id === invoiceId);
 
@@ -129,5 +167,59 @@ export function portalInvoice(invoiceId: string, today: string): InvoiceWithLine
     throw new NotFoundError("No invoice has that id.");
   }
 
-  return accountingInvoices.findInvoice(found.id);
+  return printedInvoice(accountingInvoices.findInvoice(found.id));
+}
+
+/**
+ * The firm as the top of an invoice's sheet prints it.
+ *
+ * @server
+ */
+export function portalBusiness(): Business {
+  const business = config.accountingInvoices.business as Business;
+
+  return {
+    name: business.name,
+    lines: business.lines,
+    email: business.email,
+    phone: business.phone,
+  };
+}
+
+/**
+ * The support requests the signed-in client filed, with the portal's title
+ * for the page.
+ *
+ * @server
+ */
+export function portalRequests(req: Request, res: Response): MyIssuesData {
+  portalClient();
+
+  const data = loadRequests(req, res);
+
+  return {
+    title: "My Requests",
+    signedIn: data.signedIn,
+    open: data.open,
+    closed: data.closed,
+    canCreate: data.canCreate,
+  };
+}
+
+/**
+ * What the form a client files a support request with starts from, with the
+ * portal's title for the page.
+ *
+ * @server
+ */
+export function portalNewRequest(req: Request, res: Response): NewIssueData {
+  portalClient();
+
+  const data = loadNewRequest(req, res);
+
+  return {
+    title: "New Request",
+    signedIn: data.signedIn,
+    visibility: data.visibility,
+  };
 }

@@ -1,6 +1,7 @@
 import { test, equal, throws } from "@elements/app";
 import type { Request, Response } from "@elements/app";
 import * as accountingInvoices from "@elements/accounting-invoices";
+import { PaymentMethod } from "@elements/accounting-invoices/models";
 import * as auth from "@elements/auth";
 import * as communityIssues from "@elements/community-issues";
 import { IssueVisibility } from "@elements/community-issues/models";
@@ -9,7 +10,7 @@ import myRequests from "@elements/community-issues/pages/my-issues";
 import * as workTasks from "@elements/work-tasks";
 import { signInAs, signInFinance, testClient, testWork } from "./fixtures";
 import { createInvoiceFromUnbilled } from "./invoicing";
-import { portalData, portalInvoice } from "./portal";
+import { portalBusiness, portalData, portalInvoice, portalNewRequest, portalRequests } from "./portal";
 
 const TODAY = "2026-12-20";
 
@@ -55,6 +56,72 @@ function pageRequest(address: string, params: Record<string, string>): Request {
   } as unknown as Request;
 }
 
+/* The names of an object's fields, in order: "id,number". */
+function keysOf(value: object): string {
+  return Object.keys(value).sort().join();
+}
+
+/* What an invoice of the portal's two lists holds: what a row draws. */
+const INVOICE_ROW_KEYS = "balanceCents,dueOn,id,issuedOn,number,paidCents,paidOn,status,totalCents";
+
+/* What the portal's page of one invoice holds: what its sheet prints. */
+const INVOICE_KEYS = [
+  "balanceCents",
+  "billToCity",
+  "billToCountry",
+  "billToEmail",
+  "billToLine1",
+  "billToLine2",
+  "billToName",
+  "billToPostalCode",
+  "billToRegion",
+  "currency",
+  "dueOn",
+  "issuedOn",
+  "lines",
+  "notes",
+  "number",
+  "paidCents",
+  "paidOn",
+  "payments",
+  "status",
+  "totalCents",
+].join();
+
+const LINE_KEYS = "amountCents,description,position,quantity,unitPriceCents";
+
+/* What a row of the portal's list of requests holds. */
+const REQUEST_ROW_KEYS = "commentCount,isPrivate,isRemoved,labels,number,openedAgo,statusName,statusTone,submitterName,title,updatedAgo";
+
+/* What the portal's page of one request holds about the request. */
+const REQUEST_KEYS = [
+  "assignee",
+  "assigneeUserId",
+  "body",
+  "canClose",
+  "canComment",
+  "canEdit",
+  "canTriage",
+  "closeReason",
+  "commentCount",
+  "isEdited",
+  "isRemoved",
+  "labels",
+  "number",
+  "openedAgo",
+  "removedReason",
+  "sourceName",
+  "status",
+  "statusName",
+  "statusTone",
+  "steps",
+  "submitter",
+  "timeline",
+  "title",
+  "updatedAgo",
+  "visibility",
+].join();
+
 function statusOf(call: () => unknown): number | undefined {
   return (throws(call) as Error & { statusCode?: number }).statusCode;
 }
@@ -73,7 +140,7 @@ test("the client portal", () => {
   test("a client's own invoice opens", () => {
     const ids = twoClients();
 
-    equal(portalInvoice(ids.mine, TODAY).id, ids.mine);
+    equal(portalInvoice(ids.mine, TODAY).number, accountingInvoices.findInvoice(ids.mine).number);
   });
 
   test("another client's invoice is a 404", () => {
@@ -167,6 +234,63 @@ test("the client portal", () => {
     equal(JSON.stringify(portalData(TODAY)).includes("Zebra load test"), true);
     equal(JSON.stringify(myRequests(pageRequest("/portal/requests", {}), {} as Response)).includes("Zebra drawings, please"), true);
     equal(JSON.stringify(portalData(TODAY)).includes("Mill Street retrofit"), false);
+  });
+
+  test("each page of the portal holds the fields it draws and no other", () => {
+    const ids = twoClients();
+    const me = auth.findUserByEmail("me@client-one.example")!;
+
+    // A payment with a note the firm wrote for itself, which leaves a balance.
+    signInAs("finance-test@example.com", ["staff", "finance"]);
+
+    accountingInvoices.recordPayment({
+      invoiceId: ids.mine,
+      amountCents: 10000,
+      method: PaymentMethod.Check,
+      paidOn: "2026-12-05",
+      note: "Check 4410, chased twice",
+    });
+
+    auth.signIn(me.id);
+
+    const home = portalData(TODAY);
+
+    equal(keysOf(home), "clientName,contactName,open,owedCents,paid,today,work");
+    equal(home.open.map(keysOf), [INVOICE_ROW_KEYS]);
+    equal(home.work.map(keysOf), ["name,status,tasks", "name,status,tasks"]);
+    equal(home.work.flatMap((group) => group.tasks).map(keysOf), ["status,title", "status,title"]);
+
+    const invoice = portalInvoice(ids.mine, TODAY);
+
+    equal(keysOf(invoice), INVOICE_KEYS);
+    equal(invoice.lines.map(keysOf), [LINE_KEYS, LINE_KEYS]);
+    equal(invoice.payments.map(keysOf), ["amountCents,method,paidOn"]);
+    equal(JSON.stringify(invoice).includes("chased twice"), false);
+    equal(keysOf(portalBusiness()), "email,lines,name,phone");
+
+    // The request pages: the portal's own fields around the rows the issues package draws.
+    const request = communityIssues.openIssue({ title: "Drawings, please", submitterUserId: me.id });
+    const list = portalRequests(pageRequest("/portal/requests", {}), {} as Response);
+
+    equal(keysOf(list), "canCreate,closed,open,signedIn,title");
+    equal(keysOf(list.open), "page,pageCount,rows,total");
+    equal(keysOf(list.closed), "page,pageCount,rows,total");
+    equal(list.open.rows.map(keysOf), [REQUEST_ROW_KEYS]);
+    equal(keysOf(portalNewRequest(pageRequest("/portal/requests/new", {}), {} as Response)), "signedIn,title,visibility");
+
+    const address = `/portal/requests/${request.number}`;
+    const one = requestPage(pageRequest(address, { number: String(request.number) }), {} as Response);
+
+    equal(keysOf(one), "assignees,key,labels,signedIn,title,view");
+    equal(keysOf(one.view), REQUEST_KEYS);
+    equal([one.assignees, one.labels, one.view.assigneeUserId], [[], [], ""]);
+
+    // The rest is paid, so the invoice moves to the paid list.
+    signInAs("finance-test@example.com", ["staff", "finance"]);
+    accountingInvoices.recordPayment({ invoiceId: ids.mine, amountCents: 66000, method: PaymentMethod.Check, paidOn: "2026-12-06" });
+    auth.signIn(me.id);
+
+    equal(portalData(TODAY).paid.map(keysOf), [INVOICE_ROW_KEYS]);
   });
 
   test("a person on staff has no client and is refused with 403", () => {

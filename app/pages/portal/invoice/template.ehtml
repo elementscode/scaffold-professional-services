@@ -1,7 +1,7 @@
 import "./style.css";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { invoiceNumber } from "@elements/accounting-invoices/models";
-import type { Business, InvoiceWithLines } from "@elements/accounting-invoices/models";
+import type { Business, PrintedInvoice } from "@elements/accounting-invoices/models";
 import { InvoiceDocument } from "@elements/accounting-invoices/templates/invoice-document";
 import { Button } from "@elements/ui/button";
 import { PublicLayout } from "#app/shared/templates/public-layout";
@@ -9,7 +9,7 @@ import { NOBODY, Viewer } from "#app/shared/viewer";
 
 <html lang="en" class="page-portal-invoice" (
   viewer: Viewer = NOBODY,
-  invoice: InvoiceWithLines,
+  invoice: PrintedInvoice,
   business: Business,
   numberPrefix: string = "INV-",
   currency: string = "USD",
