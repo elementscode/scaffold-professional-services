@@ -135,7 +135,7 @@
 
   /* On a narrow screen the bar keeps the brand and the way in, and the
      links to the sections of the home page are left to the page itself. */
-  @media (max-width: 44rem) {
+  @media (max-width: 48rem) {
     .pub-nav {
       display: none;
     }
@@ -157,6 +157,25 @@
 
     .pub-link {
       font-size: var(--text-sm);
+    }
+  }
+
+  /* A phone's bar is as wide as the name and one link, so the name stays
+     on one line. The button is left to the page, which has the same
+     button, and to the footer. */
+  @media (max-width: 34rem) {
+    .pub-actions > :not(.pub-link) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22.5rem) {
+    .pub-bar {
+      gap: var(--space-3);
+    }
+
+    .pub-brand {
+      font-size: var(--text-md);
     }
   }
 }

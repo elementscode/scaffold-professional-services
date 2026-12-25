@@ -9,9 +9,9 @@ import "./style.css";
 <AuthLayout>
   <main class="auth-page">
     <div class="auth-column">
-      <a class="auth-brand" href="/" aria-label="Services, home">
-        <span class="auth-brand-mark" aria-hidden="true">S</span>
-        <span class="auth-brand-name">Services</span>
+      <a class="auth-brand" href="/" aria-label="Professional Services, home">
+        <span class="auth-brand-mark" aria-hidden="true">P</span>
+        <span class="auth-brand-name">Professional Services</span>
       </a>
 
       <div class="auth-panel">

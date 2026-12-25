@@ -18,7 +18,7 @@
 {
   // What this scaffold is, in the words a person would search for. The
   // scaffold list on the site and `elements scaffold` read these two.
-  description: "A service business that bills its time: tasks and projects for each client, a weekly timesheet, unbilled work turned into invoices, a client portal, and a business side with the books and bank accounts.",
+  description: "For agencies, consultancies, design and accounting firms: clients, projects, tasks, time, invoices and a client portal.",
   keywords: ["consulting", "agency", "freelancers", "billable hours", "time tracking", "invoicing", "accounting"],
 
   package: {
@@ -55,7 +55,7 @@
     firstUserRoles: ["staff", "finance", "owner"],
   },
   authTwoFactor: {
-    issuer: "Services",
+    issuer: "Professional Services",
   },
 
   // Client support. Staff triage every request under /b/support. A client
@@ -85,7 +85,7 @@
     termsDays: 30,
     tokenSecret: env!("INVOICE_TOKEN_SECRET"),
     business: {
-      name: "Services",
+      name: "Professional Services",
       lines: ["100 Main Street", "Portland, OR 97205"],
       email: "accounts@services.test",
       phone: "(503) 555-0100",
@@ -107,8 +107,8 @@
     configurationSet: env("SES_CONFIGURATION_SET", ""),
     snsTopicArn: env("SES_SNS_TOPIC_ARN", ""),
     fromAddress: "accounts@services.test",
-    fromName: "Services",
-    brandName: "Services",
+    fromName: "Professional Services",
+    brandName: "Professional Services",
     accentColor: "#017976",
     postalAddress: "100 Main Street, Portland, OR 97205",
   },

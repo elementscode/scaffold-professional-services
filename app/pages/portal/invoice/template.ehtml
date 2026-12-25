@@ -16,7 +16,7 @@ import { NOBODY, Viewer } from "#app/shared/viewer";
   today: string,
 )>
   <head>
-    <title>{invoiceNumber(invoice.number, numberPrefix)}, Services</title>
+    <title>{invoiceNumber(invoice.number, numberPrefix)}, Professional Services</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

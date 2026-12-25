@@ -22,8 +22,8 @@ export function invoice(req: Request) {
     data: {
       to: "accounts@example.com",
       name: "Ada Example",
-      subject: "Invoice INV-0042 from Services",
-      summary: "Invoice INV-0042 from Services is for $4,250.00, due Jan 22, 2027.",
+      subject: "Invoice INV-0042 from Professional Services",
+      summary: "Invoice INV-0042 from Professional Services is for $4,250.00, due Jan 22, 2027.",
       token: "sample",
       invoiceId: "0195f3a0-0000-7000-8000-000000000001",
       idempotencyKey: "invoice:sample",

@@ -319,7 +319,7 @@ export const INTERNAL_CLIENT_KEY = "internal";
 export const CLIENTS: RosterClient[] = [
   {
     key: INTERNAL_CLIENT_KEY,
-    name: "Services (internal)",
+    name: "Professional Services (internal)",
     billingEmail: null,
     line1: null,
     city: null,

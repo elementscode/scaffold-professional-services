@@ -18,8 +18,8 @@ import { HomeWork } from "./work";
   office: Office = { lines: [], phone: "" },
 )>
   <head>
-    <title>Services: structural and building envelope engineers</title>
-    <meta name="description" content="Services is a structural and building envelope engineering firm in Portland, Oregon.">
+    <title>Professional Services: structural and building envelope engineers</title>
+    <meta name="description" content="Professional Services is a structural and building envelope engineering firm in Portland, Oregon.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

@@ -66,7 +66,7 @@ function owedNote(data: PortalData): string {
   numberPrefix: string = "INV-",
 )>
   <head>
-    <title>Client portal, Services</title>
+    <title>Client portal, Professional Services</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

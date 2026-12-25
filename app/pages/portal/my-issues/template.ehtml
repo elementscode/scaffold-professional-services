@@ -31,7 +31,7 @@ function pageQuery(page: number, closedPage: number): string {
   data: MyIssuesData,
 )>
   <head>
-    <title>{data.title}, Services</title>
+    <title>{data.title}, Professional Services</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

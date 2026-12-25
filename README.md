@@ -1,12 +1,12 @@
-# Services
+# Professional Services
 
-Services is a scaffold for a firm that bills its clients by the hour: tasks
-and projects for each client, a weekly timesheet, unbilled time turned into
-invoices, a client portal, and a business side with the books and the bank
-accounts.
+Professional Services is a scaffold for agencies, consultancies, design and
+accounting firms: tasks and projects for each client, a weekly timesheet,
+unbilled time turned into invoices, a client portal, and a business side
+with the books and the bank accounts.
 
 Install Elements and run this scaffold from its page:
-https://elements.dev/scaffolds/services
+https://elements.dev/scaffolds/professional-services
 
 ## Sign-Ins
 

@@ -195,10 +195,10 @@ function areaOf(active: SitePage): string {
   fill: boolean = false,
 )>
   <AppShell open={shell.sidebarOpen} label="Main" fill={fill}>
-    <a slot="brand" class="site-brand" href="/b" aria-label="Services Business">
-      <span class="site-brand-mark" aria-hidden="true">S</span>
+    <a slot="brand" class="site-brand" href="/b" aria-label="Professional Services Business">
+      <span class="site-brand-mark" aria-hidden="true">P</span>
       <span class="site-brand-words app-shell-when-open">
-        <span class="site-brand-name">Services</span>
+        <span class="site-brand-name">Professional Services</span>
         <span class="site-brand-kind">Business</span>
       </span>
     </a>

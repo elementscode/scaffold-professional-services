@@ -59,7 +59,7 @@ function useDemo(demo: DemoUser, password: string, state: DemoState): void {
 )>
   <head>
     <title>{data.title}</title>
-    <meta name="description" content="Sign in to Services.">
+    <meta name="description" content="Sign in to Professional Services.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

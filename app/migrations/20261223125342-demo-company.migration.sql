@@ -297,10 +297,10 @@ select
   demo_seed.stamp(v._day, '12:00'),
   v.hash::text
 from (values
-  ('00000000-0000-7000-8000-000000000001', 'scrypt$32768$8$1$aiwoCktkiiGvTiDv3OieJg==$YF0346fRI2ofrRhxu4vWOxFd78HDGczQqQPBIGYpihk=', demo_seed.month_day(30, 1)),
-  ('00000000-0000-7000-8000-000000000005', 'scrypt$32768$8$1$nhntY0Aw6h5RzqfUiQwlYw==$R50Y4tbUzzmHJxI/bF3tJr3llhcLGb9YgxxreVLXQ4g=', demo_seed.workday(27, 1)),
-  ('00000000-0000-7000-8000-000000000006', 'scrypt$32768$8$1$X6MBKc7d9RemswluCVfaoQ==$fXq2O+83y37PzLswKp4BgERAUxgfd7OcefPK+sGoEvw=', demo_seed.month_day(30, 1)),
-  ('00000000-0000-7000-8000-000000000007', 'scrypt$32768$8$1$AOG1NCC8JxE5nDQmw3iQtA==$IHOsfRq2Qcm0H56DHNMkKLvbzm0oRnwilxbQZRMiYlM=', demo_seed.month_day(30, 3))
+  ('00000000-0000-7000-8000-000000000001', 'scrypt$32768$8$1$SetL9AeZ+LclMkX1eP6PdA==$TYuLpL80+YcZrMYjLiDqteePkPyDhfGfJ+A1pBDbLeg=', demo_seed.month_day(30, 1)),
+  ('00000000-0000-7000-8000-000000000005', 'scrypt$32768$8$1$sQtm3+vpSbbqj8sraSe3og==$Jx0CEClSYQNLiNYWEdjaglUZy5Li9uEJYJDdCGepRNU=', demo_seed.workday(27, 1)),
+  ('00000000-0000-7000-8000-000000000006', 'scrypt$32768$8$1$HrljBQuRMsOIgGcjz6/TMA==$c4M82o3fc3q9Mt8vVorYHUp9uwCXrWptJX8YJ/wLq/o=', demo_seed.month_day(30, 1)),
+  ('00000000-0000-7000-8000-000000000007', 'scrypt$32768$8$1$rzZTPHrOaLVMm2Ha7w5B5w==$KxAoTj8do68LgimTOqi/Ay3YlsdW0gilPY8qAKoK6hk=', demo_seed.month_day(30, 3))
 ) as v (user_id, hash, _day);
 
 insert into work_clients.clients (id, created_at, updated_at, name, billing_email, address_line1, address_line2, city, region, postal_code, country, default_rate_cents, payment_terms_days, status, user_id, lifecycle, owner_user_id, note)
@@ -324,7 +324,7 @@ select
   v.owner_user_id::uuid,
   v.note::text
 from (values
-  ('00000000-0000-7000-8000-000000000044', 'Services (internal)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 30, 'active', NULL, 'customer', NULL, NULL, demo_seed.month_day(30, 1)),
+  ('00000000-0000-7000-8000-000000000044', 'Professional Services (internal)', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 30, 'active', NULL, 'customer', NULL, NULL, demo_seed.month_day(30, 1)),
   ('00000000-0000-7000-8000-000000000045', 'Hollis Builders', 'ap@hollis.test', '120 Alder Street', NULL, 'Portland', 'OR', '97214', 'United States', 18500, 30, 'active', '00000000-0000-7000-8000-000000000007', 'customer', NULL, NULL, demo_seed.month_day(30, 3)),
   ('00000000-0000-7000-8000-000000000047', 'Fenwick Lowe Architects', 'ap@fenwick.test', '157 Burnside Avenue', NULL, 'Portland', 'OR', '97209', 'United States', 17500, 30, 'active', NULL, 'customer', NULL, NULL, demo_seed.month_day(30, 3)),
   ('00000000-0000-7000-8000-000000000049', 'Redcedar Construction', 'ap@redcedar.test', '194 Foundry Row', NULL, 'Beaverton', 'OR', '97005', 'United States', 17000, 30, 'active', NULL, 'customer', NULL, NULL, demo_seed.month_day(29, 3)),
