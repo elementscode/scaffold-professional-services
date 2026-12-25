@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { test, equal } from "@elements/app";
 import * as auth from "@elements/auth";
 import * as ledger from "@elements/accounting-ledger";
@@ -6,24 +7,19 @@ import { mayLedger } from "#app/shared/guard";
 import { CODES } from "./chart";
 import { booksOf } from "./effects";
 
-let made = 0;
-
-/* Signs in a new user with some roles. */
+/* Signs in a new user with some roles. The email has a new uuid, so no other test creates a user with it. */
 function signInWith(roles: string[]): void {
-  made += 1;
-
-  const user = auth.createUser({ email: `books-${Date.now()}-${made}@example.com`, name: "Test", roles });
+  const user = auth.createUser({ email: `books-${randomUUID()}@example.com`, name: "Test", roles });
 
   auth.signIn(user.id);
 }
 
 /* Posts an invoice of $1,850.00 and a payment of $500.00 on it, as the
-   hooks in setup/packages.ts do. Returns the two source records. */
+   hooks in setup/packages.ts do. Returns the two source records. Each
+   source id has a new uuid, so no other test posts the same record. */
 function postInvoice() {
-  made += 1;
-
-  const invoiceId = `effects-invoice-${Date.now()}-${made}`;
-  const paymentId = `effects-payment-${Date.now()}-${made}`;
+  const invoiceId = `effects-invoice-${randomUUID()}`;
+  const paymentId = `effects-payment-${randomUUID()}`;
 
   const issued = ledger.postInvoice({
     source: "invoice",

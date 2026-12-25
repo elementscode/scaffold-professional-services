@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { test, equal, throws } from "@elements/app";
 import * as auth from "@elements/auth";
 import { AuthAction } from "@elements/auth/models";
@@ -22,8 +23,10 @@ import {
   requireStaff,
 } from "./guard";
 
+/* Signs in a new user with some roles. The email has a new uuid, so no other test creates a user with it. */
 function signInWith(roles: string[]): void {
-  const user = auth.createUser({ email: `${roles.join("-") || "none"}@example.com`, name: "Test", roles });
+  const email = `${roles.join("-") || "none"}-${randomUUID()}@example.com`;
+  const user = auth.createUser({ email, name: "Test", roles });
 
   auth.signIn(user.id);
 }

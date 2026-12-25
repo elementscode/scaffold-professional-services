@@ -14,7 +14,7 @@ creates a project from this scaffold.
 
 ## Sign-Ins
 
-The app runs at `http://localhost:4100` with no keys, and its database starts
+The app runs at `http://localhost:4000` with no keys, and its database starts
 with the demo data of an engineering firm: its clients, projects, tasks,
 logged time, invoices, payments and bank transactions, ending on the day the
 database is created. Clients use the site at `/` and their portal at

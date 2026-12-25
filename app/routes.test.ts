@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Request, Response, Router, isDeployMachine, test, assert, equal } from "@elements/app";
 import * as auth from "@elements/auth";
 import { gate, hasRoute } from "#app/shared/gate";
@@ -139,8 +140,13 @@ function throughGate(address: string): string {
   return result;
 }
 
+/* An email no other test has: each call adds a new uuid. */
+function testEmail(name: string): string {
+  return `${name}-${randomUUID()}@routes.example.com`;
+}
+
 function signInWith(roles: string[]): string {
-  const user = auth.createUser({ email: `${roles.join("-") || "none"}@routes.example.com`, name: "Test", roles });
+  const user = auth.createUser({ email: testEmail(roles.join("-") || "none"), name: "Test", roles });
 
   auth.signIn(user.id);
 
@@ -148,12 +154,13 @@ function signInWith(roles: string[]): string {
 }
 
 /* Signs in as a user who is a client's own: finance saves the client with
-   the user's id, and then the user signs in. */
+   the user's id, and then the user signs in. The client's name has a new
+   uuid, so no other test saves a client with the same name. */
 function signInAsClient(): void {
-  const user = auth.createUser({ email: "own@client-one.example.com", name: "Client", roles: ["client"] });
+  const user = auth.createUser({ email: testEmail("own"), name: "Client", roles: ["client"] });
 
-  signInAs("finance@routes.example.com", ["staff", "finance"]);
-  testClient("Client One", user.id);
+  signInAs(testEmail("finance"), ["staff", "finance"]);
+  testClient(`Client ${randomUUID()}`, user.id);
   auth.signIn(user.id);
 }
 

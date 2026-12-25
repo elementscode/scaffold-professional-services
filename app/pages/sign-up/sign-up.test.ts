@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import config from "#config";
 import { db, test, equal, throws } from "@elements/app";
 import * as auth from "@elements/auth";
@@ -65,7 +66,9 @@ test("sign up", () => {
   test("the owner with the secret becomes the owner after other users exist, and they keep their roles", () => {
     db.query`delete from auth.users`;
 
-    const client = auth.createUser({ email: "client@example.com", name: "A Client", roles: ["client"] });
+    // The client's email has a new uuid, so no other test creates a user with it.
+    const email = `client-${randomUUID()}@example.com`;
+    const client = auth.createUser({ email, name: "A Client", roles: ["client"] });
 
     equal(statusOf(() => signUp(STRANGER)), 403);
 
