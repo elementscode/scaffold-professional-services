@@ -1,5 +1,6 @@
-import { Request, Response, test, equal } from "@elements/app";
+import { Request, Response, isDeployMachine, test, equal } from "@elements/app";
 import * as auth from "@elements/auth";
+import { DEV_ROUTES } from "#app/routes";
 import { gate, pathOf } from "./gate";
 
 /*
@@ -142,7 +143,17 @@ test("the app's middleware", () => {
     equal(answer("/portal/invoices/1"), "302 /signin");
     equal(answer("//portal/requests"), "302 /signin");
     equal(answer("/account/twofactor"), "302 /signin");
-    equal(answer("/dev/emails/invoice"), "302 /signin");
+  });
+
+  test("an email preview needs a sign in on a local machine, and on a deploy machine no route has its address", () => {
+    // index.ts registers the email previews on a local machine only, and
+    // the middleware reads the same list of routes. On a deploy machine the
+    // address goes on to the router, which answers 404.
+    const expected = isDeployMachine() ? "next" : "302 /signin";
+
+    for (const route of DEV_ROUTES) {
+      equal(answer(route.path), expected, route.path);
+    }
   });
 
   test("an address no route has goes on to the router's 404 with nobody signed in", () => {

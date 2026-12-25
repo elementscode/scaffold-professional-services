@@ -31,7 +31,7 @@ test("sign up", () => {
     equal(isPublic("/signup"), true);
   });
 
-  test("the development secret is set and is not empty", () => {
+  test("the owner setup secret of the environment is set and is not empty", () => {
     equal(typeof SETUP, "string");
     equal(SETUP.length > 0, true);
   });

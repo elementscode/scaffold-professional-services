@@ -51,12 +51,19 @@
  * To write the file somewhere else and leave the migration as it is, name
  * the file: DEMO_OUT=/tmp/demo.sql elements run app/demo/generate.ts
  *
- * Migrations from the app and from every installed package apply in one
- * order, by the time at the start of the file name. The demo migration
- * inserts into the packages' tables, so it must sort after every package
- * migration. Its file is named with the time this program runs, or with a
- * time just after the newest package migration when that one is later.
- * After a package adds a migration, regenerate the demo migration.
+ * The migrations of the installed packages apply first, and the app's own
+ * apply after them in file name order, so the demo migration can insert
+ * into every table a package creates. A new file is named with the time
+ * this program runs, or with a time just after the newest package
+ * migration when that one is later. After a package changes its tables,
+ * regenerate the demo migration.
+ *
+ * The demo migration inserts the four role names with their ids, so it
+ * must sort before app/migrations/<time>-role-names.migration.sql, which
+ * adds the names a database does not have yet. This program keeps the demo
+ * migration's file name when it writes over it, which keeps that order.
+ * After both generated files are deleted and written with new times, give
+ * the role names migration a later time as well.
  *
  * The reference migration is written only when the database has no chart of
  * accounts, which is when its file is deleted. To change the chart, delete

@@ -1,4 +1,4 @@
-import { Request, Response, Router, test, assert, equal } from "@elements/app";
+import { Request, Response, Router, isDeployMachine, test, assert, equal } from "@elements/app";
 import * as auth from "@elements/auth";
 import { gate, hasRoute } from "#app/shared/gate";
 import { isPublic } from "#app/shared/routes";
@@ -205,10 +205,18 @@ test("the routes of the app", () => {
   });
 
   test("with nobody signed in, the middleware sends every route that is not public to sign in, and an address no route has on to the router's 404", () => {
+    // index.ts registers the email previews on a local machine only. On a
+    // deploy machine no route has their addresses, so the middleware sends
+    // them on to the router's 404 like any other address no route has.
+    const previews = DEV_ROUTES.map((route) => route.path);
+
     for (const path of GUARDED) {
-      equal(hasRoute(sampleOf(path)), true, path);
-      equal(throughGate(sampleOf(path)), "302 /signin", path);
-      equal(throughGate(`/${sampleOf(path)}`), "302 /signin", path);
+      const registered = !isDeployMachine() || !previews.includes(path);
+      const expected = registered ? "302 /signin" : "next";
+
+      equal(hasRoute(sampleOf(path)), registered, path);
+      equal(throughGate(sampleOf(path)), expected, path);
+      equal(throughGate(`/${sampleOf(path)}`), expected, path);
     }
 
     for (const unknown of ["/nothing", "/b/nothing", "/portal/nothing/at/all", "/signin/nothing", "/.env"]) {

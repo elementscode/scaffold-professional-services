@@ -8,6 +8,10 @@ with the books and the bank accounts.
 Install Elements and run this scaffold from its page:
 https://elements.dev/scaffolds/professional-services
 
+With Elements installed,
+`elements create <name> -from=elementscode/scaffold-professional-services`
+creates a project from this scaffold.
+
 ## Sign-Ins
 
 The app runs at `http://localhost:4100` with no keys, and its database starts
@@ -28,6 +32,10 @@ four on a card. Every demo user's password is `demo-password`.
   clients and support.
 - Daniel Hollis, Client. Role `client`: the portal, with his company's
   invoices and support requests.
+
+The role names `client`, `finance`, `owner` and `staff` are declared in
+`app/migrations/20261225044400-role-names.migration.sql`, which every
+environment applies.
 
 ## Tour
 
@@ -162,9 +170,8 @@ call, and the hook calls another package.
 
 The scaffold runs with no keys, and `config.jsoc` reads each key by name.
 `config/env/development.env` is tracked by git and holds the development
-values of the three signing secrets, so a clone starts as it is. A key of a real
-service, such as `SMTP_PASSWORD`, goes in `config/env/development.env` for
-development and in `config/env/production.env`, a file git ignores, for a
+values of the three signing secrets. A key of a real service, such as
+`SMTP_PASSWORD`, goes in `config/env/development.env` for development and in `config/env/production.env`, a file git ignores, for a
 deploy.
 
 - Signing secrets. `EMAIL_SIGNING_SECRET` signs unsubscribe links, and
@@ -225,17 +232,38 @@ elements deploy
 tests, applies the migrations and serves the app. For the first machine,
 follow `elements man deploy/aws`. `elements man deploy` has the rest.
 
+Run `elements deploy domain` in the project, after the machine exists and
+before the first deploy. The command gives the app a generated name under
+elements.online, so the app is served over HTTPS from its first deploy. For a
+domain of your own, see `elements man deploy/domain`.
+
+A deploy reads `config/env/production.env`, a file git ignores. Before the
+first deploy, run these three lines from the project folder. Each writes one
+signing secret, a long random value, to that file:
+
+```bash Terminal
+printf '\nEMAIL_SIGNING_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf '\nINVOICE_TOKEN_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf '\nOWNER_SETUP_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+```
+
+On Windows, in PowerShell:
+
+```bash Terminal
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nEMAIL_SIGNING_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nINVOICE_TOKEN_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content config/env/production.env ("`nOWNER_SETUP_SECRET=" + (($b | ForEach-Object { $_.ToString("x2") }) -join ""))
+```
+
+Email is optional. `EMAIL_LIVE=true` with `SMTP_HOST`, `SMTP_USER` and
+`SMTP_PASSWORD` in the same file sends the emails, and `elements man
+deploy/email` writes those lines for Amazon SES. `SES_CONFIGURATION_SET` and
+`SES_SNS_TOPIC_ARN` record each delivery, bounce and complaint.
+
 The demo migration applies in development only, so a deploy starts with the
-chart of accounts. Put these in `config/env/production.env` before the first
-deploy:
-
-- `DEMO=false`.
-- `EMAIL_SIGNING_SECRET`, `INVOICE_TOKEN_SECRET` and `OWNER_SETUP_SECRET`,
-  each a long random value.
-- The email settings.
-
-After the deploy, open `/signup#setup=<your OWNER_SETUP_SECRET>` and create
-your account. That account is the owner.
+chart of accounts and the role names. After the deploy, open
+`/signup#setup=<the value of OWNER_SETUP_SECRET>` once and create your
+account. That account is the owner.
 
 ## Changes
 
