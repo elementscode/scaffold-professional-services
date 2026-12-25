@@ -1,0 +1,40 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+
+/**
+ * The first block of the home page: what the firm is in one sentence, the
+ * way to start a project, and a drawing of a braced frame as it is set on a
+ * sheet of a structural set, with the sheet's title under it.
+ */
+<HomeHero>
+  <section class="home-hero">
+    <div class="home-hero-words">
+      <h1>Structural and building envelope engineers in Portland, Oregon.</h1>
+      <p class="lede">
+        We are twelve people. We design the structure of new buildings, strengthen existing buildings
+        for earthquakes, and find and repair the places where water gets into a roof or a wall.
+      </p>
+      <div class="home-hero-actions">
+        <ButtonLink variant="primary" size="lg" href="#contact">Start a project</ButtonLink>
+        <a class="home-hero-link" href="#work">See selected work</a>
+      </div>
+    </div>
+
+    <figure class="home-sheet">
+      <svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" role="img">
+        <title>Elevation of a four story braced frame</title>
+        <path d="M40 270 H360" stroke-width="3" />
+        <path d="M80 270 V40 M200 270 V40 M320 270 V40" />
+        <path d="M80 40 H320 M80 100 H320 M80 160 H320 M80 220 H320" />
+        <path class="is-brace" d="M80 270 L200 220 M200 220 L80 160 M80 160 L200 100 M200 100 L80 40" />
+        <path d="M70 270 H90 M190 270 H210 M310 270 H330" stroke-width="5" />
+        <path d="M344 40 V270 M338 40 H350 M338 270 H350" stroke-width="1" />
+        <path d="M80 22 H320 M80 16 V28 M200 16 V28 M320 16 V28" stroke-width="1" />
+      </svg>
+      <figcaption class="home-sheet-title">
+        <span>Frame elevation, grid B</span>
+        <span>S-301</span>
+      </figcaption>
+    </figure>
+  </section>
+</HomeHero>

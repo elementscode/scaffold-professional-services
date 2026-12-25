@@ -1,0 +1,39 @@
+@layer templates {
+  /* A project: its name and place, what was built, and its measure at the
+     end of the row. On a narrow screen the three are stacked. */
+  .home-work li {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  .home-work h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .home-work p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .home-work-name p {
+    font-size: var(--text-sm);
+  }
+
+  .home-work .home-work-measure {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .home-work li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

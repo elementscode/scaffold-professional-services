@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { NewIssueData } from "@elements/community-issues/pages/new-issue";
+import { NewIssue } from "@elements/community-issues/pages/new-issue/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-support-new-issue" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: NewIssueData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="File a support request.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="issues">
+      <NewIssue
+        {data}
+        links={{
+          issues: "/b/support",
+          issue: (number: number) => `/b/support/${number}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

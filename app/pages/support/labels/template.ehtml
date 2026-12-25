@@ -1,0 +1,27 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { LabelsData } from "@elements/community-issues/pages/labels";
+import { Labels } from "@elements/community-issues/pages/labels/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-support-labels" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: LabelsData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The labels staff put on support requests.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="labels">
+      <Labels
+        {data}
+        links={{
+          issues: "/b/support",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

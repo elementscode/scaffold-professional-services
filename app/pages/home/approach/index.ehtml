@@ -1,0 +1,46 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says how a project runs: its four steps
+ * in order, each a name and what the firm does in it. The list is numbered
+ * because the steps happen in this order.
+ */
+<HomeApproach>
+  <section class="home-block" id="approach" aria-labelledby="home-approach-title">
+    <div class="home-block-head">
+      <h2 id="home-approach-title">Approach</h2>
+      <p>A project runs in four steps, and one engineer leads it through all four.</p>
+    </div>
+
+    <ol class="home-rows home-approach">
+      <li>
+        <h3>Scope and fee</h3>
+        <p>
+          We read the drawings or walk the building, then send a scope with an hourly rate and, for a
+          defined project, a budget.
+        </p>
+      </li>
+      <li>
+        <h3>Design</h3>
+        <p>
+          The engineer who wrote the scope does the design. Each piece of work is a task, and you
+          follow its status in the client portal.
+        </p>
+      </li>
+      <li>
+        <h3>Permit</h3>
+        <p>
+          We prepare the calculations and drawings for the permit and answer the plan reviewer's
+          comments.
+        </p>
+      </li>
+      <li>
+        <h3>Construction</h3>
+        <p>
+          We review submittals, answer questions from the field and visit the site. Time is invoiced
+          once a month, with a line for each task.
+        </p>
+      </li>
+    </ol>
+  </section>
+</HomeApproach>

@@ -1,0 +1,62 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+import { signOutFrom } from "#app/shared/sign-out";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+/** The pages of the header. A page names itself so its link is marked. */
+export type PublicPage = "home" | "portal" | "";
+
+/**
+ * The frame of every page of the public site: the header with the firm's
+ * name, the links and the way in, the page in the slot, and the footer. A
+ * client who is signed in sees a link to the portal in place of sign in,
+ * and staff see a link to the business application.
+ */
+<PublicLayout (
+  active: PublicPage = "",
+  viewer: Viewer = NOBODY,
+)>
+  <div class="pub">
+    <header class="pub-header">
+      <div class="page-shell pub-bar">
+        <a class="pub-brand" href="/" aria-label="Services, home">
+          <span class="pub-mark" aria-hidden="true">S</span>
+          <span>Services</span>
+        </a>
+
+        <nav class="pub-nav" aria-label="Site">
+          <a class="pub-link" href="/#practice">Practice</a>
+          <a class="pub-link" href="/#work">Work</a>
+          <a class="pub-link" href="/#approach">Approach</a>
+        </nav>
+
+        <div class="pub-actions" e:if={viewer.signedIn}>
+          <a class="pub-link" href="/signin" onclick={(event) => signOutFrom(event)}>Sign out</a>
+          <ButtonLink e:if={viewer.staff} variant="primary" size="sm" href="/b">Business app</ButtonLink>
+          <ButtonLink e:elseif={active !== "portal"} variant="primary" size="sm" href="/portal">Client portal</ButtonLink>
+        </div>
+        <div class="pub-actions" e:else>
+          <a class="pub-link" href="/signin">Sign in</a>
+          <ButtonLink variant="primary" size="sm" href="/#contact">Start a project</ButtonLink>
+        </div>
+      </div>
+    </header>
+
+    <main class="pub-main">
+      <slot/>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="page-shell pub-footer-row">
+        <p>Services. Structural and building envelope engineers, Portland, Oregon.</p>
+        <nav class="pub-footer-links" aria-label="Footer">
+          <a href="/#contact">Contact</a>
+          <a e:if={viewer.staff} href="/b">Business app</a>
+          <a e:else href="/portal">Client portal</a>
+          <a e:if={viewer.signedIn} href="/signin" onclick={(event) => signOutFrom(event)}>Sign out</a>
+          <a e:else href="/signin">Sign in</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+</PublicLayout>

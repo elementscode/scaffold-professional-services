@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ProjectData } from "@elements/work-tasks/pages/project";
+import { Project } from "@elements/work-tasks/pages/project/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-work-project" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ProjectData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One project: tasks, hours and budget used.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="projects">
+      <Project
+        {data}
+        links={{
+          projects: "/b/work/projects",
+          task: (id: string) => `/b/work/tasks/${id}`,
+          client: (id: string) => `/b/clients/${id}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

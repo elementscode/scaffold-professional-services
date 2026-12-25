@@ -1,0 +1,179 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { formatDay, invoiceNumber, invoiceStateName, InvoiceState, invoiceState } from "@elements/accounting-invoices/models";
+import type { Invoice } from "@elements/accounting-invoices/models";
+import { Badge } from "@elements/ui/badge";
+import type { BadgeVariant } from "@elements/ui/badge";
+import { ButtonLink } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Table, TableCell, TableHead } from "@elements/ui/table";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import type { PortalData } from "#app/shared/work/portal";
+
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+function money(cents: number): string {
+  return dollars.format(cents / 100);
+}
+
+const STATUS_WORDS: Record<string, string> = {
+  todo: "Not started",
+  doing: "In progress",
+  done: "Done",
+  active: "Active",
+  onHold: "On hold",
+};
+
+function statusWords(status: string): string {
+  return STATUS_WORDS[status] ?? status;
+}
+
+/* Work in progress is a quiet grey and finished work is green. Nothing in
+   the list is a filled badge, which would read as a button. */
+function statusVariant(status: string): BadgeVariant {
+  if (status === "doing" || status === "active") {
+    return "neutral";
+  }
+
+  return status === "done" ? "success" : "outline";
+}
+
+function stateVariant(invoice: Invoice, today: string): BadgeVariant {
+  switch (invoiceState(invoice, today)) {
+    case InvoiceState.Overdue:
+      return "danger";
+
+    case InvoiceState.Paid:
+      return "success";
+
+    default:
+      return "outline";
+  }
+}
+
+function owedNote(data: PortalData): string {
+  if (data.open.length === 0) {
+    return "Nothing is owed. Thank you.";
+  }
+
+  return data.open.length === 1 ? "On 1 open invoice" : `On ${data.open.length} open invoices`;
+}
+
+<html lang="en" class="page-portal" (
+  viewer: Viewer = NOBODY,
+  data: PortalData,
+  numberPrefix: string = "INV-",
+)>
+  <head>
+    <title>Client portal, Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal">
+        <header class="portal-head">
+          <div class="stack is-xs">
+            <p class="eyebrow">Client portal</p>
+            <h1>{data.clientName}</h1>
+            <p class="portal-lede">Signed in as {data.contactName}. Your invoices and the status of your work with us.</p>
+          </div>
+
+          <div class="portal-head-actions">
+            <ButtonLink variant="outline" href="/portal/requests">My requests</ButtonLink>
+            <ButtonLink variant="primary" href="/portal/requests/new">New request</ButtonLink>
+          </div>
+        </header>
+
+        <div class="portal-top">
+          <div class="portal-owed">
+            <span class="portal-owed-label">Balance due</span>
+            <span class="portal-owed-value">{money(data.owedCents)}</span>
+            <span class="portal-owed-label">{owedNote(data)}</span>
+          </div>
+
+          <Card title="Open Invoices">
+            <CardContent>
+              <p e:if={data.open.length === 0} class="portal-empty">No invoice is waiting for payment.</p>
+              <Table e:else label="Open invoices">
+                <table>
+                  <thead>
+                    <tr>
+                      <TableHead>Invoice</TableHead>
+                      <TableHead>Due</TableHead>
+                      <TableHead class="portal-status">Status</TableHead>
+                      <TableHead align="end">Balance</TableHead>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr e:for={invoice of data.open}>
+                      <TableCell>
+                        <a class="link-action portal-number" href={`/portal/invoices/${invoice.id}`}>
+                          {invoiceNumber(invoice.number, numberPrefix)}
+                        </a>
+                      </TableCell>
+                      <TableCell class="portal-number">{invoice.dueOn ? formatDay(invoice.dueOn) : ""}</TableCell>
+                      <TableCell class="portal-status">
+                        <Badge variant={stateVariant(invoice, data.today)}>{invoiceStateName(invoice, data.today)}</Badge>
+                      </TableCell>
+                      <TableCell align="end" class="portal-number">{money(invoice.balanceCents)}</TableCell>
+                    </tr>
+                  </tbody>
+                </table>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        <section class="stack is-md" aria-labelledby="portal-work">
+          <h2 id="portal-work">Your Work</h2>
+          <p e:if={data.work.length === 0} class="portal-empty">No work is open right now.</p>
+          <div class="portal-work">
+            <Card e:for={group of data.work} title={group.name} description={group.status ? statusWords(group.status) : "Tasks outside a project"}>
+              <CardContent>
+                <p e:if={group.tasks.length === 0} class="portal-empty">No tasks yet.</p>
+                <ul e:else class="portal-tasks">
+                  <li e:for={task of group.tasks}>
+                    <span>{task.title}</span>
+                    <Badge variant={statusVariant(task.status)}>{statusWords(task.status)}</Badge>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
+        <Card title="Paid Invoices" description="The twelve most recent.">
+          <CardContent>
+            <p e:if={data.paid.length === 0} class="portal-empty">No paid invoices yet.</p>
+            <Table e:else label="Paid invoices">
+              <table>
+                <thead>
+                  <tr>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead class="portal-issued">Issued</TableHead>
+                    <TableHead>Paid</TableHead>
+                    <TableHead align="end">Total</TableHead>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr e:for={invoice of data.paid}>
+                    <TableCell>
+                      <a class="link-action portal-number" href={`/portal/invoices/${invoice.id}`}>
+                        {invoiceNumber(invoice.number, numberPrefix)}
+                      </a>
+                    </TableCell>
+                    <TableCell class="portal-number portal-issued">{invoice.issuedOn ? formatDay(invoice.issuedOn) : ""}</TableCell>
+                    <TableCell class="portal-number">{invoice.paidOn ? formatDay(invoice.paidOn) : ""}</TableCell>
+                    <TableCell align="end" class="portal-number">{money(invoice.totalCents)}</TableCell>
+                  </tr>
+                </tbody>
+              </table>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

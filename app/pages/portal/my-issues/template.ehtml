@@ -1,0 +1,87 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { MyIssuesData } from "@elements/community-issues/pages/my-issues";
+import { IssueList } from "@elements/community-issues/templates/issue-list";
+import { ButtonLink } from "@elements/ui/button";
+import { Pagination } from "@elements/ui/pagination";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+/* A page of the open list and a page of the closed list, as a query on the
+   address the browser is on. */
+function pageQuery(page: number, closedPage: number): string {
+  const query: string[] = [];
+
+  if (page > 1) {
+    query.push(`page=${page}`);
+  }
+
+  if (closedPage > 1) {
+    query.push(`closedPage=${closedPage}`);
+  }
+
+  return `?${query.join("&")}`;
+}
+
+/* The portal's list of the client's own support requests. The rows and
+   their status come from the issues package, and the page around them is
+   the portal's. */
+<html lang="en" class="page-portal-my-issues" (
+  viewer: Viewer = NOBODY,
+  data: MyIssuesData,
+)>
+  <head>
+    <title>{data.title}, Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal-requests">
+        <header class="portal-requests-head">
+          <div class="stack is-xs">
+            <a class="link-action" href="/portal">Back to the portal</a>
+            <h1>{data.title}</h1>
+            <p class="portal-requests-lede">The requests you filed with us, and where each one stands.</p>
+          </div>
+
+          <ButtonLink e:if={data.canCreate} href="/portal/requests/new" variant="primary">New request</ButtonLink>
+        </header>
+
+        <section id="portal-requests-open" class="portal-requests-list">
+          <h2 class="portal-requests-title">Open <span class="portal-requests-count">{data.open.total}</span></h2>
+          <IssueList
+            e:if={data.open.total > 0}
+            rows={data.open.rows}
+            issue={(number: number) => `/portal/requests/${number}`}
+            updated
+          />
+          <p e:else class="portal-requests-empty">You have no open requests.</p>
+
+          <Pagination
+            e:if={data.open.pageCount > 1}
+            page={data.open.page}
+            total={data.open.pageCount}
+            href={(page: number) => `${pageQuery(page, data.closed.page)}#portal-requests-open`}
+          />
+        </section>
+
+        <section e:if={data.closed.total > 0} id="portal-requests-closed" class="portal-requests-list">
+          <h2 class="portal-requests-title">Resolved and closed <span class="portal-requests-count">{data.closed.total}</span></h2>
+          <IssueList
+            rows={data.closed.rows}
+            issue={(number: number) => `/portal/requests/${number}`}
+            updated
+          />
+
+          <Pagination
+            e:if={data.closed.pageCount > 1}
+            page={data.closed.page}
+            total={data.closed.pageCount}
+            href={(page: number) => `${pageQuery(data.open.page, page)}#portal-requests-closed`}
+          />
+        </section>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

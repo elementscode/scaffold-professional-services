@@ -1,0 +1,13 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  .portal-request {
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  /* The public site's h1 is the size of a home page's headline. A page of
+     the portal has the title size the portal's first page has. */
+  .portal-request h1 {
+    font-size: var(--text-h2);
+  }
+}

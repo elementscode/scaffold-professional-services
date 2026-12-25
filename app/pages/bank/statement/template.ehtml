@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { StatementData } from "@elements/bank-feeds/pages/statement";
+import { Statement } from "@elements/bank-feeds/pages/statement/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-bank-statement" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: StatementData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One statement: the bank's ending balance against the bank feed and the ledger.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="reconcile">
+      <Statement
+        {data}
+        links={{
+          reconcile: "/b/bank/reconcile",
+          account: (id: string) => `/b/bank/accounts/${id}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

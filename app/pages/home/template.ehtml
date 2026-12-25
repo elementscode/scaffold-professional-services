@@ -1,0 +1,36 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import { HomeApproach } from "./approach";
+import { HomeContact, Office } from "./contact";
+import { HomeHero } from "./hero";
+import { HomePractice } from "./practice";
+import { HomeWork } from "./work";
+
+/*
+ * The home page of the customer site. Each block is a template in its own
+ * folder beside this file. To remove a block, delete its tag below, its
+ * import above and its folder. To reorder the blocks, reorder the tags.
+ */
+<html lang="en" class="page-home" (
+  viewer: Viewer = NOBODY,
+  office: Office = { lines: [], phone: "" },
+)>
+  <head>
+    <title>Services: structural and building envelope engineers</title>
+    <meta name="description" content="Services is a structural and building envelope engineering firm in Portland, Oregon.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="home" {viewer}>
+      <div class="page-shell">
+        <HomeHero />
+        <HomePractice />
+        <HomeWork />
+        <HomeApproach />
+        <HomeContact {viewer} {office} />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

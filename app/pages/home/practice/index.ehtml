@@ -1,0 +1,41 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says what the firm does: the three kinds
+ * of work, each a name and what it covers, in one ruled list.
+ */
+<HomePractice>
+  <section class="home-block" id="practice" aria-labelledby="home-practice-title">
+    <div class="home-block-head">
+      <h2 id="home-practice-title">Practice</h2>
+      <p>
+        A seismic retrofit changes the cladding, and a new roof changes the loads on the frame, so one
+        team does the structural work and the envelope work.
+      </p>
+    </div>
+
+    <dl class="home-rows home-practice">
+      <div>
+        <dt>Structural design</dt>
+        <dd>
+          Framing, lateral systems and foundations for new buildings in steel, concrete, wood and mass
+          timber, from schematic design through the permit set.
+        </dd>
+      </div>
+      <div>
+        <dt>Seismic evaluation and retrofit</dt>
+        <dd>
+          Screening and detailed evaluation of existing buildings, then a retrofit that fits the budget
+          and keeps the building in use during construction.
+        </dd>
+      </div>
+      <div>
+        <dt>Building envelope</dt>
+        <dd>
+          Condition surveys, water testing, and details for roofs, windows and cladding, with site
+          visits while the repair is installed.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</HomePractice>

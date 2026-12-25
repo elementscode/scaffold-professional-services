@@ -1,0 +1,26 @@
+import "./style.css";
+import type { IssueReceivedData } from "@elements/community-issues/models";
+import { IssueReceivedBody } from "@elements/community-issues/emails/issue-received/template";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+
+/**
+ * The email a client gets when a support request is received: the issues
+ * package's body inside the email package's layout. setup/packages.ts sends
+ * it from the onOpened hook.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: IssueReceivedData,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email issue-received">
+    <Layout data={layout}>
+      <IssueReceivedBody {data} />
+    </Layout>
+  </body>
+</html>

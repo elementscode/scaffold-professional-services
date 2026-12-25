@@ -1,0 +1,26 @@
+import "./style.css";
+import type { IssueStatusChangedData } from "@elements/community-issues/models";
+import { IssueStatusChangedBody } from "@elements/community-issues/emails/issue-status-changed/template";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+
+/**
+ * The email a client gets when the status of a support request changes:
+ * the issues package's body inside the email package's layout.
+ * setup/packages.ts sends it from the onStatusChanged hook.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: IssueStatusChangedData,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email issue-status-changed">
+    <Layout data={layout}>
+      <IssueStatusChangedBody {data} />
+    </Layout>
+  </body>
+</html>

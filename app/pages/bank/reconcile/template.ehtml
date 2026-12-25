@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ReconcileData } from "@elements/bank-feeds/pages/reconcile";
+import { Reconcile } from "@elements/bank-feeds/pages/reconcile/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-bank-reconcile" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ReconcileData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Each statement period and whether it is reconciled.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="reconcile">
+      <Reconcile
+        {data}
+        links={{
+          accounts: "/b/bank",
+          statement: (id: string) => `/b/bank/reconcile/${id}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

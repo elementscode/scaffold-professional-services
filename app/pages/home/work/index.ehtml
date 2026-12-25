@@ -1,0 +1,63 @@
+import "./style.css";
+
+interface Project {
+  name: string;
+  place: string;
+  what: string;
+
+  /** One measure of the building, such as its floor area. */
+  measure: string;
+}
+
+/* Four projects from the demo company's books: each is a project of a
+   client in app/demo/roster.ts. */
+const PROJECTS: Project[] = [
+  {
+    name: "Alder Yard Block 7",
+    place: "Portland, Oregon",
+    what: "Five stories of wood framing over a concrete podium, with 96 apartments and ground floor retail.",
+    measure: "118,000 sq ft",
+  },
+  {
+    name: "Willamette Ridge gymnasium",
+    place: "Oregon City, Oregon",
+    what: "Seismic retrofit of a 1958 tilt-up gymnasium, built over two summers while the school stayed open.",
+    measure: "Built 1958",
+  },
+  {
+    name: "Yesler mass timber office",
+    place: "Seattle, Washington",
+    what: "Six stories of cross-laminated timber floors on glulam framing with a concrete core.",
+    measure: "6 stories",
+  },
+  {
+    name: "Pearl Row condominiums",
+    place: "Portland, Oregon",
+    what: "Envelope assessment, then replacement of windows and cladding on an occupied 74 unit building.",
+    measure: "74 units",
+  },
+];
+
+/**
+ * The block of the home page that lists selected projects: one row for
+ * each, with its place, what was built and one measure of the building.
+ */
+<HomeWork>
+  <section class="home-block" id="work" aria-labelledby="home-work-title">
+    <div class="home-block-head">
+      <h2 id="home-work-title">Selected Work</h2>
+      <p>Housing, schools and offices in Oregon and Washington.</p>
+    </div>
+
+    <ul class="home-rows home-work">
+      <li e:for={project of PROJECTS}>
+        <div class="home-work-name">
+          <h3>{project.name}</h3>
+          <p>{project.place}</p>
+        </div>
+        <p class="home-work-what">{project.what}</p>
+        <p class="home-work-measure">{project.measure}</p>
+      </li>
+    </ul>
+  </section>
+</HomeWork>

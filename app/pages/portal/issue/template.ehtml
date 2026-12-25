@@ -1,0 +1,31 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { IssueData } from "@elements/community-issues/pages/issue";
+import { Issue } from "@elements/community-issues/pages/issue/template";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+<html lang="en" class="page-portal-issue" (
+  viewer: Viewer = NOBODY,
+  data: IssueData,
+)>
+  <head>
+    <title>{data.title}, Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal-request">
+        <Issue
+          {data}
+          links={{
+            issues: "/portal/requests",
+            labels: "/b/support/labels",
+            signIn: "/signin",
+          }}
+        />
+      </div>
+    </PublicLayout>
+  </body>
+</html>
