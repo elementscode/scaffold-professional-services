@@ -1,3 +1,5 @@
+![The Professional Services scaffold's home page, for an engineering firm in Portland: the headline, a Start a project button, a frame drawing and the practice areas.](.github/professional-services.png)
+
 # Professional Services
 
 Professional Services is a scaffold for agencies, consultancies, design and
